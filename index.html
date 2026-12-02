@@ -100,6 +100,10 @@ select:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(215,25,32,.12)}
 .gnote{margin:12px 0 0}
 .cnote{background:#fff8e6;border:1px solid #f2d58a;border-left:4px solid #d99a00;border-radius:12px;padding:12px 14px;margin:10px 0 4px;font-size:13.5px;color:var(--sil)}
 .cnote>.ct{display:block;margin-bottom:4px;color:#8a5d00;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.bignote{margin:20px 0 6px;padding:16px 18px;background:#fff8e6;border:2px solid #d99a00;border-radius:14px;color:#3a2a00}
+.bignote .bt{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8a5d00;margin-bottom:6px}
+.bignote p{margin:0;font-size:19px;line-height:1.45;font-weight:500}
+.bignote b{font-weight:800}
 </style></head><body>
 <header class="top"><div class="topin">
  <div class="brand"><img class="imglogo" data-logo="IMG" alt="IMG – Image Davao Motors Service"><div class="bt"><b>Image Davao Motors</b><span>Aftersales Service</span></div></div>
@@ -166,7 +170,7 @@ function vehFields(){
  return`<label for="make">Vehicle brand</label><select id="make"><option value="">Select brand</option>${OTHER_BRANDS.concat([NOT_LISTED]).map(m=>`<option ${S.make===m?"selected":""}>${esc(m)}</option>`).join("")}</select><div class="err" id="e_make"></div>
  ${S.make===NOT_LISTED?`<label for="makeOther">Type your vehicle brand</label><input type="text" id="makeOther" maxlength="40" value="${esc(S.makeOther)}" placeholder="Brand name"><div class="err" id="e_makeOther"></div>`:""}
  <label for="model">Model</label><input type="text" id="model" maxlength="40" value="${esc(S.model)}" placeholder="e.g. Vios, Hilux, Mirage"><div class="err" id="e_model"></div>
- <label for="type">Type / variant</label><input type="text" id="type" maxlength="60" value="${esc(S.type)}" placeholder="e.g. 1.3 E MT, 2.4 G 4x2 pickup, SUV"><div class="err" id="e_type"></div>`}
+ <label for="type">Type / variant (optional)</label><input type="text" id="type" maxlength="60" value="${esc(S.type)}" placeholder="e.g. 1.3 E MT, 2.4 G 4x2 pickup, SUV"><div class="err" id="e_type"></div>`}
 function view(){
  if(S.ok)return;
  let h=`<div class="card">${stepper()}${notice()}`;
@@ -187,7 +191,7 @@ function view(){
   <label for="notes">Notes for our team (optional)</label><textarea id="notes" rows="2" maxlength="500" placeholder="Anything we should know?">${esc(S.notes)}</textarea><div style="font-size:12px;color:var(--mu);margin-top:4px">Please do not include ID numbers, payment details, or health information.</div>
   <input type="text" id="gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
   <label class="chk"><input type="checkbox" id="agree"><span>I have read the <a href="#" id="pvl">Privacy Notice</a> and agree that Image Davao Motors may use my details to contact me about this appointment.</span></label><div class="err" id="e_ag"></div>
-  <p style="color:var(--mu);font-size:12.5px;margin:14px 0 0">Your appointment is not final until Image Davao Motors confirms it by text or call.</p>
+  <div class="bignote" role="note"><div class="bt">Please note</div><p>Your appointment is <b>not final</b> until <b>Image Davao Motors</b> confirms it with you by <b>text or call</b>.</p></div>
   <div class="nav" style="margin-top:12px"><button class="btn ghost" id="back">Back</button><button class="btn" id="send">Confirm appointment</button></div><div class="err" id="e_send" style="margin-top:10px"></div>`}
  $("main").innerHTML=h+"</div>";bind()}
 function slotsHtml(){if(!S.date)return`<div class="sub">Pick a date to see available times</div>`;
@@ -215,7 +219,7 @@ function go1(){S.name=$("name").value.trim().replace(/\s+/g," ");S.plate=$("plat
  if(S.service==="Repair"){S.problem=$("problem").value.trim();v=fe("problem",S.problem.length<5?"Please briefly describe the problem (at least a few words).":"")}else{S.problem=""}
  if(S.brand==="JMC"){S.model=$("model").value;v=fe("model",S.model?"":"Please select your JMC model.")&&v}
  else{S.make=$("make").value;S.model=$("model").value.trim();S.type=$("type").value.trim();S.makeOther=$("makeOther")?$("makeOther").value.trim():"";
-  const m1=fe("make",S.make?"":"Please select your vehicle brand."),m2=S.make===NOT_LISTED?fe("makeOther",S.makeOther.length<2?"Please type your vehicle brand.":""):true,m3=fe("model",S.model?"":"Please enter your vehicle model."),m4=fe("type",S.type?"":"Please enter your vehicle type or variant.");v=m1&&m2&&m3&&m4&&v}
+  const m1=fe("make",S.make?"":"Please select your vehicle brand."),m2=S.make===NOT_LISTED?fe("makeOther",S.makeOther.length<2?"Please type your vehicle brand.":""):true,m3=fe("model",S.model?"":"Please enter your vehicle model.");v=m1&&m2&&m3&&v}
  if(a&&b&&c&&v){S.step=2;view();top_()}}
 function go2(){if(!S.date||!S.time){$("e_dt").textContent="Please choose a date and a time.";return}const co=(CONFIG.cutoff||{})[S.brand];if(co&&S.time>co){S.time="";view();$("e_dt").textContent=BRAND[S.brand].label+" appointments must start by "+t12(co)+". Please choose an earlier time.";return}S.step=3;view();top_()}
 async function submit(){S.notes=$("notes").value.trim();$("e_send").textContent="";
