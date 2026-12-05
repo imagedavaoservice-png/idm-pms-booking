@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Image Davao Motors Service",
-  "short_name": "IDM Service",
+  "short_name": "IMG Service",
   "description": "Book your PMS or repair appointment with Image Davao Motors.",
   "start_url": "./",
   "scope": "./",

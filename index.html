@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#d71920">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon-64.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IDM Service"><title>Book your PMS – Image Davao Motors Service</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon-64.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IMG Service"><title>Book your PMS – Image Davao Motors Service</title>
 <style>
 :root{--bg:#f4f6fa;--s1:#ffffff;--s2:#ffffff;--bd:#e3e8f0;--tx:#111827;--mu:#5b6577;--red:#d71920;--red2:#c4141b;--sil:#374151;--ok:#16a34a;color-scheme:light;box-sizing:border-box}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -106,7 +106,7 @@ select:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(215,25,32,.12)}
 .bignote b{font-weight:800}
 </style></head><body>
 <header class="top"><div class="topin">
- <div class="brand"><img class="imglogo" data-logo="IMG" alt="IMG – Image Davao Motors Service"><div class="bt"><b>Image Davao Motors</b><span>Aftersales Service</span></div></div>
+ <div class="brand"><img class="imglogo" data-logo="IMG" alt="IMG – Image Davao Motors Phil. Inc."><div class="bt"><b>Image Davao Motors Phil. Inc.</b><span>Service Department</span></div></div>
  <div class="partners"><span class="pl">Serving</span>
   <div class="pb"><img data-logo="JMC" alt="JMC logo"><div><b>JMC</b><span>Dealership</span></div></div>
   <div class="pb pbn"><div><b>We accept other vehicle brands</b><span>with gasoline or diesel engine only</span></div></div></div>
@@ -131,7 +131,8 @@ const CONFIG={
  hours:{open:8,close:17,closedDays:[0]},   // 0 = Sunday
  slots:["08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"],
  daysAhead:21,
-cutoff:{}, // no cut-off. To add one, e.g. cutoff:{JMC:"13:00",Other:"14:00"} (24-hour time per brand)
+lastStart:"15:00",   // latest appointment start time (24-hour). No time options are shown after this.
+ cutoff:{}, // per-brand cut-off (not used now). To add one, e.g. cutoff:{JMC:"13:00",Other:"14:00"} (24-hour time per brand)
  company:"Image Davao Motors Phil. Inc",
  dpo:{name:"Peter Gandionco",email:"imagedavaoservice@gmail.com",phone:"09176371702",address:""},   // Data Protection Officer: REQUIRED, fill in before going live
  retention:"Your appointment details are kept until your appointment is completed or cancelled, plus up to 6 months for follow-up questions or disputes"   // change this wording if your company policy differs
@@ -146,7 +147,7 @@ const NOT_LISTED="Other (not listed)";
 const SERVICES={PMS:{label:"Periodic Maintenance (PMS)",short:"PMS",title:"PMS",sub:"Scheduled service by mileage or months"},Repair:{label:"Mechanical / electrical repair",short:"Repair",title:"Repair",sub:"Mechanical or electrical repairs"}};
 const SVCICON={PMS:'<svg class="ticon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 15l2 2 4-4"/></svg>',Repair:'<svg class="ticon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>'};
 const CARICON='<svg class="ticon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".6"/><circle cx="16.5" cy="18" r=".6"/></svg>';
-const S={step:1,brand:"JMC",name:"",plate:"",mobile:"",date:"",time:"",notes:"",ok:false,service:"PMS",problem:"",make:"",makeOther:"",model:"",type:""};
+const S={step:1,brand:"JMC",name:"",plate:"",mobile:"",date:"",time:"",notes:"",ok:false,service:"PMS",problem:"",otherReq:"",make:"",makeOther:"",model:"",type:""};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -164,7 +165,7 @@ function stepper(){const n=["Your details","Date & time","Review"];return`<div c
 const notice=()=>`${S.service==="PMS"?`<div class="notice" role="note"><b>PMS schedule reminder</b><ul>${Object.keys(INTERVAL).map(b=>`<li class="${S.brand===b?"on":""}"><span>${BRAND[b].label}</span> vehicles: every <b>${INTERVAL[b].km}</b> or <b>${INTERVAL[b].mo}</b>, whichever comes first.</li>`).join("")}</ul></div>`:""}<div class="cnote" role="note"><div class="ct">Appointment confirmation</div>Your appointment is <b>not final</b> until <b>Image Davao Motors</b> confirms it with you by <b>text or call</b>.</div>`;
 const makeName=()=>S.brand==="JMC"?"JMC":(S.make===NOT_LISTED?S.makeOther:S.make);
 const vehLabel=()=>S.brand==="JMC"?"JMC "+S.model:makeName()+" "+S.model+(S.type?" · "+S.type:"");
-function capture(){["name","plate","mobile","problem","model","make","makeOther","type"].forEach(k=>{if($(k))S[k]=$(k).value})}
+function capture(){["name","plate","mobile","problem","otherReq","model","make","makeOther","type"].forEach(k=>{if($(k))S[k]=$(k).value})}
 function vehFields(){
  if(S.brand==="JMC")return`<label for="model">JMC model</label><select id="model"><option value="">Select your model</option>${JMC_MODELS.map(m=>`<option ${S.model===m?"selected":""}>${esc(m)}</option>`).join("")}</select><div class="err" id="e_model"></div>`;
  return`<label for="make">Vehicle brand</label><select id="make"><option value="">Select brand</option>${OTHER_BRANDS.concat([NOT_LISTED]).map(m=>`<option ${S.make===m?"selected":""}>${esc(m)}</option>`).join("")}</select><div class="err" id="e_make"></div>
@@ -175,19 +176,20 @@ function view(){
  if(S.ok)return;
  let h=`<div class="card">${stepper()}${notice()}`;
  if(S.step===1)h+=`<label style="margin-top:0">What do you need?</label><div class="tiles">${Object.keys(SERVICES).map(k=>`<button type="button" class="tile ${S.service===k?"on":""}" data-s="${k}">${SVCICON[k]}<div><b>${SERVICES[k].title}</b><span>${SERVICES[k].sub}</span></div></button>`).join("")}</div>
+ ${S.service==="PMS"?`<label for="otherReq">Other request (optional)</label><textarea id="otherReq" rows="2" maxlength="300" placeholder="e.g. check the brakes, aircon cleaning, battery test">${esc(S.otherReq)}</textarea><div style="font-size:12px;color:var(--mu);margin-top:4px">Please do not include ID numbers, payment details, or health information.</div>`:""}
  ${S.service==="Repair"?`<label for="problem">Describe the problem</label><textarea id="problem" rows="3" maxlength="500" placeholder="e.g. Engine overheating, check engine light on, aircon not cold, battery or starting problem">${esc(S.problem)}</textarea><div style="font-size:12px;color:var(--mu);margin-top:4px">Please do not include ID numbers, payment details, or health information.</div><div class="err" id="e_problem"></div>`:""}
  <label>Vehicle brand</label><div class="tiles">${Object.keys(BRAND).map(b=>`<button type="button" class="tile ${S.brand===b?"on":""}" data-b="${b}">${b==="JMC"?`<img src="${LOGO[b]}" alt="">`:CARICON}<div><b>${BRAND[b].label}</b><span>${BRAND[b].sub}</span></div></button>`).join("")}</div>
  <div class="gnote">We accept other brands <b>(Gasoline or Diesel engine only)</b></div>${vehFields()}
  <label for="name">Full name</label><input type="text" id="name" autocomplete="name" maxlength="100" value="${esc(S.name)}" placeholder="Juan Dela Cruz"><div class="err" id="e_name"></div>
  <label for="plate">Vehicle plate number</label><input type="text" id="plate" maxlength="12" autocapitalize="characters" value="${esc(S.plate)}" placeholder="ABC 1234"><div class="err" id="e_plate"></div>
- <label for="mobile">Contact number</label><input type="tel" id="mobile" inputmode="tel" maxlength="16" value="${esc(S.mobile)}" placeholder="09xx xxx xxxx"><div class="err" id="e_mobile"></div>
+ <label for="mobile">Contact number</label><input type="tel" id="mobile" inputmode="tel" maxlength="16" value="${esc(S.mobile)}" placeholder="09xx xxx xxxx"><div style="font-size:13px;color:#8a5d00;margin-top:5px;line-height:1.4">Please make sure you enter an active contact number so we can reach you about your appointment.</div><div class="err" id="e_mobile"></div>
  
  <div class="nav"><button class="btn" id="next">Continue</button></div>`;
  if(S.step===2){const days=[],t=new Date();for(let i=0;i<CONFIG.daysAhead;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);days.push(d)}
   h+=`<label style="margin-top:0">Choose a date</label><div class="days">${days.map(d=>`<button type="button" class="day ${S.date===iso(d)?"on":""}" data-d="${iso(d)}" ${CONFIG.hours.closedDays.includes(d.getDay())?"disabled":""}><small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${MN[d.getMonth()]}</small></button>`).join("")}</div>
   <div id="slotBox">${slotsHtml()}</div><div class="err" id="e_dt"></div>
   <div class="nav"><button class="btn ghost" id="back">Back</button><button class="btn" id="next">Continue</button></div>`}
- if(S.step===3){h+=`<div class="sum"><div><span>Service</span><b>${esc(SERVICES[S.service].label)}</b></div>${S.service==="Repair"?`<div><span>Problem</span><b>${esc(S.problem)}</b></div>`:""}<div><span>Vehicle</span><b>${esc(vehLabel())}</b></div><div><span>Name</span><b>${esc(S.name)}</b></div><div><span>Plate number</span><b>${esc(S.plate)}</b></div><div><span>Contact</span><b>${esc(S.mobile)}</b></div><div><span>Schedule</span><b>${esc(pretty(S.date))}<br>${t12(S.time)}</b></div></div>
+ if(S.step===3){h+=`<div class="sum"><div><span>Service</span><b>${esc(SERVICES[S.service].label)}</b></div>${S.service==="Repair"?`<div><span>Problem</span><b>${esc(S.problem)}</b></div>`:""}${S.service==="PMS"&&S.otherReq?`<div><span>Other request</span><b>${esc(S.otherReq)}</b></div>`:""}<div><span>Vehicle</span><b>${esc(vehLabel())}</b></div><div><span>Name</span><b>${esc(S.name)}</b></div><div><span>Plate number</span><b>${esc(S.plate)}</b></div><div><span>Contact</span><b>${esc(S.mobile)}</b></div><div><span>Schedule</span><b>${esc(pretty(S.date))}<br>${t12(S.time)}</b></div></div>
   <label for="notes">Notes for our team (optional)</label><textarea id="notes" rows="2" maxlength="500" placeholder="Anything we should know?">${esc(S.notes)}</textarea><div style="font-size:12px;color:var(--mu);margin-top:4px">Please do not include ID numbers, payment details, or health information.</div>
   <input type="text" id="gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
   <label class="chk"><input type="checkbox" id="agree"><span>I have read the <a href="#" id="pvl">Privacy Notice</a> and agree that Image Davao Motors may use my details to contact me about this appointment.</span></label><div class="err" id="e_ag"></div>
@@ -197,8 +199,8 @@ function view(){
 function slotsHtml(){if(!S.date)return`<div class="sub">Pick a date to see available times</div>`;
  const now=new Date(),today=iso(now)===S.date,lim=now.getHours()+now.getMinutes()/60+1;
  const co=(CONFIG.cutoff||{})[S.brand];const b=t=>{const hr=+t.split(":")[0]+ +t.split(":")[1]/60;return`<button type="button" class="slot ${S.time===t?"on":""}" data-t="${t}" ${(today&&hr<lim)||(co&&t>co)?"disabled":""}>${t12(t)}</button>`};
- const am=CONFIG.slots.filter(t=>+t.split(":")[0]<12),pm=CONFIG.slots.filter(t=>+t.split(":")[0]>=12);
- return`${co?`<div class="notice" style="margin:0 0 6px"><b>Time cut-off</b>${BRAND[S.brand].label} PMS and oil change appointments must start by <b>${t12(co)}</b>.</div>`:""}<div class="sub">Morning</div><div class="slots">${am.map(b).join("")}</div><div class="sub">Afternoon</div><div class="slots">${pm.map(b).join("")}</div>`}
+ const all=CONFIG.slots.filter(t=>t<=CONFIG.lastStart),am=all.filter(t=>+t.split(":")[0]<12),pm=all.filter(t=>+t.split(":")[0]>=12);
+ return`<div class="cnote" style="margin:0 0 8px"><div class="ct">Time cut-off</div>Appointments must start by <b>${t12(CONFIG.lastStart)}</b>. No time slots are offered after that.</div><div class="sub">Morning</div><div class="slots">${am.map(b).join("")}</div><div class="sub">Afternoon</div><div class="slots">${pm.map(b).join("")}</div>`}
 function bind(){
  document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{capture();if(S.brand!==b.dataset.b){S.model="";S.type="";S.make="";S.makeOther=""}S.brand=b.dataset.b;intv();view()});
  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{capture();S.service=b.dataset.s;view()});
@@ -216,18 +218,18 @@ function go1(){S.name=$("name").value.trim().replace(/\s+/g," ");S.plate=$("plat
  const b=fe("plate",!/^[A-Z0-9][A-Z0-9 -]{3,10}[A-Z0-9]$/.test(S.plate)?"Enter a valid plate number, e.g. ABC 1234.":"");
  const c=fe("mobile",!/^(09\d{9}|639\d{9}|9\d{9})$/.test(digits)?"Enter a valid mobile number, e.g. 0912 345 6789.":"");
  let v=true;
- if(S.service==="Repair"){S.problem=$("problem").value.trim();v=fe("problem",S.problem.length<5?"Please briefly describe the problem (at least a few words).":"")}else{S.problem=""}
+ if(S.service==="Repair"){S.otherReq="";S.problem=$("problem").value.trim();v=fe("problem",S.problem.length<5?"Please briefly describe the problem (at least a few words).":"")}else{S.problem="";S.otherReq=$("otherReq")?$("otherReq").value.trim():""}
  if(S.brand==="JMC"){S.model=$("model").value;v=fe("model",S.model?"":"Please select your JMC model.")&&v}
  else{S.make=$("make").value;S.model=$("model").value.trim();S.type=$("type").value.trim();S.makeOther=$("makeOther")?$("makeOther").value.trim():"";
   const m1=fe("make",S.make?"":"Please select your vehicle brand."),m2=S.make===NOT_LISTED?fe("makeOther",S.makeOther.length<2?"Please type your vehicle brand.":""):true,m3=fe("model",S.model?"":"Please enter your vehicle model.");v=m1&&m2&&m3&&v}
  if(a&&b&&c&&v){S.step=2;view();top_()}}
-function go2(){if(!S.date||!S.time){$("e_dt").textContent="Please choose a date and a time.";return}const co=(CONFIG.cutoff||{})[S.brand];if(co&&S.time>co){S.time="";view();$("e_dt").textContent=BRAND[S.brand].label+" appointments must start by "+t12(co)+". Please choose an earlier time.";return}S.step=3;view();top_()}
+function go2(){if(!S.date||!S.time){$("e_dt").textContent="Please choose a date and a time.";return}if(S.time>CONFIG.lastStart){S.time="";view();$("e_dt").textContent="Appointments must start by "+t12(CONFIG.lastStart)+". Please choose an earlier time.";return}const co=(CONFIG.cutoff||{})[S.brand];if(co&&S.time>co){S.time="";view();$("e_dt").textContent=BRAND[S.brand].label+" appointments must start by "+t12(co)+". Please choose an earlier time.";return}S.step=3;view();top_()}
 async function submit(){S.notes=$("notes").value.trim();$("e_send").textContent="";
  if(!$("agree").checked){$("e_ag").textContent="Please tick the box to continue.";return}$("e_ag").textContent="";
  if($("gotcha").value){return}
  const ref="IDM-"+Date.now().toString(36).toUpperCase().slice(-6),btn=$("send");btn.disabled=true;btn.textContent="Sending…";
- const msg=["NEW "+SERVICES[S.service].short.toUpperCase()+" APPOINTMENT REQUEST "+ref,"","Service: "+SERVICES[S.service].label,...(S.service==="Repair"?["Problem: "+S.problem]:[]),"Name: "+S.name,"Plate number: "+S.plate,"Contact number: "+S.mobile,"Brand: "+BRAND[S.brand].label,"Make: "+makeName(),"Model: "+S.model,"Type: "+(S.type||"-"),"Date: "+pretty(S.date),"Time: "+t12(S.time),"Notes: "+(S.notes||"-"),"Privacy consent: agreed on "+new Date().toISOString(),"","Please confirm with the customer by call or text."].join("\n");
- const pl={_subject:"New "+SERVICES[S.service].short+" appointment "+ref+" - "+S.name+" ("+S.plate+") - "+S.date+" "+S.time,reference:ref,service:SERVICES[S.service].label,problem:S.problem,name:S.name,plate:S.plate,mobile:S.mobile,brand:BRAND[S.brand].label,make:makeName(),model:S.model,type:S.type,date:S.date,time:S.time,notes:S.notes,consent:"Agreed to Privacy Notice",consent_time:new Date().toISOString(),message:msg};
+ const msg=["NEW "+SERVICES[S.service].short.toUpperCase()+" APPOINTMENT REQUEST "+ref,"","Service: "+SERVICES[S.service].label,...(S.service==="Repair"?["Problem: "+S.problem]:[]),...(S.service==="PMS"&&S.otherReq?["Other request: "+S.otherReq]:[]),"Name: "+S.name,"Plate number: "+S.plate,"Contact number: "+S.mobile,"Brand: "+BRAND[S.brand].label,"Make: "+makeName(),"Model: "+S.model,"Type: "+(S.type||"-"),"Date: "+pretty(S.date),"Time: "+t12(S.time),"Notes: "+(S.notes||"-"),"Privacy consent: agreed on "+new Date().toISOString(),"","Please confirm with the customer by call or text."].join("\n");
+ const pl={_subject:"New "+SERVICES[S.service].short+" appointment "+ref+" - "+S.name+" ("+S.plate+") - "+S.date+" "+S.time,reference:ref,service:SERVICES[S.service].label,problem:S.problem,other_request:(S.service==="PMS"?S.otherReq:""),name:S.name,plate:S.plate,mobile:S.mobile,brand:BRAND[S.brand].label,make:makeName(),model:S.model,type:S.type,date:S.date,time:S.time,notes:S.notes,consent:"Agreed to Privacy Notice",consent_time:new Date().toISOString(),message:msg};
  try{if(CONFIG.sheetEndpoint){await fetch(CONFIG.sheetEndpoint,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(pl)});done(ref);return}
   const r=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(pl)});
   if(!r.ok){let t="";try{const j=await r.json();t=j.error||(j.errors&&j.errors[0]&&j.errors[0].message)||""}catch(_){}throw "HTTP "+r.status+(t?": "+t:"")}done(ref)}
@@ -239,12 +241,12 @@ function done(ref){S.ok=true;$("main").innerHTML=`<div class="card ticket"><div 
  $("ics").onclick=()=>{const[y,m,d]=S.date.split("-"),[h,mi]=S.time.split(":"),e=String(+h+1).padStart(2,"0");
   const f=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//IDM//PMS//EN\r\nBEGIN:VEVENT\r\nUID:${ref}@idm\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,"")}\r\nDTSTART:${y}${m}${d}T${h}${mi}00\r\nDTEND:${y}${m}${d}T${e}${mi}00\r\nSUMMARY:${SERVICES[S.service].short} appointment - Image Davao Motors (${S.plate})\r\nDESCRIPTION:Reference ${ref}. Pending confirmation by our service team.\r\nEND:VEVENT\r\nEND:VCALENDAR`;
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([f],{type:"text/calendar"}));a.download="appointment.ics";a.click()};
- $("again").onclick=()=>{Object.assign(S,{step:1,name:"",plate:"",mobile:"",date:"",time:"",notes:"",ok:false,service:"PMS",problem:"",make:"",makeOther:"",model:"",type:""});view();top_()};top_()}
+ $("again").onclick=()=>{Object.assign(S,{step:1,name:"",plate:"",mobile:"",date:"",time:"",notes:"",ok:false,service:"PMS",problem:"",otherReq:"",make:"",makeOther:"",model:"",type:""});view();top_()};top_()}
 function showPrivacy(){const d=CONFIG.dpo,ph=t=>`<span style="color:#b45309">[${t}]</span>`,co=esc(CONFIG.company);
  const dpo=[d.name?esc(d.name):ph("DPO name to be added"),d.email?`<a href="mailto:${esc(d.email)}" style="color:var(--red2)">${esc(d.email)}</a>`:ph("DPO email to be added"),d.phone?esc(d.phone):ph("DPO phone to be added"),d.address?esc(d.address):""].filter(Boolean).join("<br>");
  const el=document.createElement("div");el.className="pvo";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
  el.innerHTML=`<div class="pvc"><button class="pvx" aria-label="Close">×</button><h2 style="margin:0 0 4px">Privacy Notice</h2><p class="mu2">${co} respects your privacy and handles your personal data in line with the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
- <h4>What we collect</h4><p>Your full name, vehicle plate number, mobile number, service needed, problem description (for repairs), vehicle brand, model and type, preferred appointment date and time, and any notes you choose to add. Please do not enter ID numbers, payment details, or health information in the form.</p>
+ <h4>What we collect</h4><p>Your full name, vehicle plate number, mobile number, service needed, problem description (for repairs), other request (for PMS), vehicle brand, model and type, preferred appointment date and time, and any notes you choose to add. Please do not enter ID numbers, payment details, or health information in the form.</p>
  <h4>Why we collect it</h4><p>To schedule and confirm your service appointment (preventive maintenance or repair) and to contact you about it. We do not use your details for other purposes without asking you first.</p>
  <h4>Who receives it</h4><p>Only our authorized service staff and our Data Protection Officer. Your booking is saved in a Google Sheet and also sent to our service email, so copies are kept in Google Sheets and Gmail. Google provides these services and handles the data on our behalf. It may store it on servers outside the Philippines. We do not sell your personal data.</p>
  <h4>How we protect it</h4><p>We limit access to authorized staff only and apply reasonable security measures to protect your details from loss, misuse, and unauthorized access.</p>
