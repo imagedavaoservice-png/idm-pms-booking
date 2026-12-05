@@ -233,7 +233,7 @@ function slotsHtml(){if(!S.date)return`<div class="sub">Pick a date to see avail
  const now=new Date(),today=iso(now)===S.date,lim=now.getHours()+now.getMinutes()/60+1;
  const co=(CONFIG.cutoff||{})[S.brand];const b=t=>{const hr=+t.split(":")[0]+ +t.split(":")[1]/60;return`<button type="button" class="slot ${S.time===t?"on":""}" data-t="${t}" ${(today&&hr<lim)||(co&&t>co)?"disabled":""}>${t12(t)}</button>`};
  const all=CONFIG.slots.filter(t=>t<=CONFIG.lastStart),am=all.filter(t=>+t.split(":")[0]<12),pm=all.filter(t=>+t.split(":")[0]>=12);
- return`<div class="cnote" style="margin:0 0 8px"><div class="ct">Appointment cut-off time</div>Appointments must start by <b>${t12(CONFIG.lastStart)}</b>. No time slots are offered after that.</div><div class="sub">Morning</div><div class="slots">${am.map(b).join("")}</div><div class="sub">Afternoon</div><div class="slots">${pm.map(b).join("")}</div>`}
+ return`<div class="cnote" style="margin:0 0 8px">Appointment cut-off time is <b>${t12(CONFIG.lastStart)}</b>.</div><div class="sub">Morning</div><div class="slots">${am.map(b).join("")}</div><div class="sub">Afternoon</div><div class="slots">${pm.map(b).join("")}</div>`}
 function bind(){
  document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{capture();if(S.brand!==b.dataset.b){S.model="";S.type="";S.make="";S.makeOther=""}S.brand=b.dataset.b;intv();view()});
  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{capture();S.service=b.dataset.s;view()});
