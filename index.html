@@ -72,6 +72,10 @@ footer{text-align:center;color:var(--mu);font-size:12.5px;padding:18px 18px 30px
 .pvc h4{margin:16px 0 4px;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}.pvc p{margin:0;color:var(--sil);font-size:14px}.pvc .mu2{color:var(--mu)}
 .pvx{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--mu);font-size:26px;cursor:pointer;line-height:1}
 .chk a,footer a{color:var(--red2);font-weight:600}
+.lnk{background:none;border:0;padding:0;color:var(--red2);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+.mlink{font-size:13.5px;color:var(--mu);margin:-6px 0 14px;text-align:right}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.mhead b{font-size:19px}
+.mtxt{color:var(--mu);margin:4px 0 0;font-size:14px}
 .top{background:#fff;border-bottom:1px solid var(--bd);box-shadow:0 2px 10px rgba(17,24,39,.04)}
 .topin{max-width:1100px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:14px}.imglogo{height:84px;width:auto;display:block}
@@ -147,6 +151,7 @@ input,select,textarea{font-size:16px}
  <div class="card"><h3><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>PMS interval</h3><div id="intvBox"></div><div style="color:var(--mu);font-size:13px;margin-top:8px">Whichever comes first.</div></div>
  <div class="card"><h3><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>How it works</h3><ol class="tl"><li><i>1</i><div><b>Submit your request</b><span>Takes about a minute</span></div></li><li><i>2</i><div><b>We confirm</b><span>By call or text to your number</span></div></li></ol></div>
  <div class="card hide" id="inst"><h3><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>Get the app</h3><div id="instT" style="color:var(--mu);font-size:14px"></div><button class="btn hide" id="instBtn" style="margin-top:12px;width:100%">Install on this device</button></div>
+ <div class="card"><h3><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M10 14l4 4M14 14l-4 4"/></svg>Change a booking</h3><div style="color:var(--mu);font-size:14px">Need to cancel or move your appointment? Use your reference number.</div><button type="button" class="btn ghost" id="mgOpen" style="margin-top:12px;width:100%">Cancel or reschedule</button></div>
  <div class="card hide" id="contact"><h3><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Need help?</h3><div id="contactT"></div></div>
 </aside></div>
 <footer>Image Davao Motors Phil. Inc · JMC dealership · We accept other vehicle brands with gasoline or diesel engine only<br>We use your details only to arrange your service appointment. <a href="#" id="pvf">Privacy Notice</a></footer>
@@ -160,6 +165,7 @@ const CONFIG={
  slots:["08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"],
  daysAhead:21,
 lastStart:"15:30",   // latest appointment start time (24-hour). No time options are shown after this.
+ changeDeadline:"17:00", // customers can cancel/reschedule online until this time the day before. Must match CHANGE_DEADLINE in Code.gs
  cutoff:{}, // per-brand cut-off (not used now). To add one, e.g. cutoff:{JMC:"13:00",Other:"14:00"} (24-hour time per brand)
  company:"Image Davao Motors Phil. Inc",
  dpo:{name:"Peter Gandionco",email:"imagedavaoservice@gmail.com",phone:"09176371702",address:""},   // Data Protection Officer: REQUIRED, fill in before going live
@@ -205,8 +211,9 @@ function vehFields(){
  <label for="model">Model</label><input type="text" id="model" maxlength="40" value="${esc(S.model)}" placeholder="e.g. Vios, Hilux, Mirage"><div class="err" id="e_model"></div>
  <label for="type">Type / variant (optional)</label><input type="text" id="type" maxlength="60" value="${esc(S.type)}" placeholder="e.g. 1.3 E MT, 2.4 G 4x2 pickup, SUV"><div class="err" id="e_type"></div>`}
 function view(){
+ if(S.mode==="manage")return manageView();
  if(S.ok)return;
- let h=`<div class="card">${stepper()}${notice()}`;
+ let h=`<div class="card">${S.step===1?`<div class="mlink">Already booked? <button type="button" class="lnk" id="mgLink">Cancel or reschedule</button></div>`:""}${stepper()}${notice()}`;
  if(S.step===1)h+=`<label style="margin-top:0">What do you need?</label><div class="tiles">${Object.keys(SERVICES).map(k=>`<button type="button" class="tile ${S.service===k?"on":""}" data-s="${k}">${SVCICON[k]}<div><b>${SERVICES[k].title}</b><span>${SERVICES[k].sub}</span></div></button>`).join("")}</div>
  ${S.service==="PMS"?`<label for="otherReq">Other request (optional)</label><textarea id="otherReq" rows="2" maxlength="300" placeholder="e.g. check the brakes, aircon cleaning, battery test">${esc(S.otherReq)}</textarea><div style="font-size:12px;color:var(--mu);margin-top:4px">Please do not include ID numbers, payment details, or health information.</div>`:""}
  ${S.service==="Repair"?`<label for="problem">Describe the problem</label><textarea id="problem" rows="3" maxlength="500" placeholder="e.g. Engine overheating, check engine light on, aircon not cold, battery or starting problem">${esc(S.problem)}</textarea><div style="font-size:12px;color:var(--mu);margin-top:4px">Please do not include ID numbers, payment details, or health information.</div><div class="err" id="e_problem"></div>`:""}
@@ -217,8 +224,8 @@ function view(){
  <label for="mobile">${nameLabel().contact}</label><input type="tel" id="mobile" inputmode="tel" maxlength="16" value="${esc(S.mobile)}" placeholder="09xx xxx xxxx"><div style="font-size:13px;color:#8a5d00;margin-top:5px;line-height:1.4">Please make sure you enter an active contact number so we can reach you about your appointment.</div><div class="err" id="e_mobile"></div>
  
  <div class="nav"><button class="btn" id="next">Continue</button></div>`;
- if(S.step===2){const days=[],t=new Date();for(let i=0;i<CONFIG.daysAhead;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);days.push(d)}
-  h+=`<label style="margin-top:0">Choose a date</label><div class="days">${days.map(d=>`<button type="button" class="day ${S.date===iso(d)?"on":""}" data-d="${iso(d)}" ${CONFIG.hours.closedDays.includes(d.getDay())?"disabled":""}><small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${MN[d.getMonth()]}</small></button>`).join("")}</div>
+ if(S.step===2){
+  h+=`<label style="margin-top:0">Choose a date</label>${daysHtml(S.date,"d")}
   <div id="slotBox">${slotsHtml()}</div><div class="err" id="e_dt"></div>
   <div class="nav"><button class="btn ghost" id="back">Back</button><button class="btn" id="next">Continue</button></div>`}
  if(S.step===3){h+=`<div class="sum"><div><span>Service</span><b>${esc(SERVICES[S.service].label)}</b></div>${S.service==="Repair"?`<div><span>Problem</span><b>${esc(S.problem)}</b></div>`:""}${S.service==="PMS"&&S.otherReq?`<div><span>Other request</span><b>${esc(S.otherReq)}</b></div>`:""}<div><span>Vehicle</span><b>${esc(vehLabel())}</b></div><div><span>Ownership</span><b>${esc(OWNERS[S.owner].label)}</b></div>${S.owner==="Company"?`<div><span>Company</span><b>${esc(S.company)}</b></div><div><span>Company contact</span><b>${esc(S.companyContact)}</b></div>`:""}<div><span>${esc(nameLabel().short)}</span><b>${esc(S.name)}</b></div>${S.owner==="Private"&&S.bringer?`<div><span>Brought in by</span><b>${esc(S.bringer)}</b></div>`:""}<div><span>Plate number</span><b>${esc(S.plate)}</b></div><div><span>Contact</span><b>${esc(S.mobile)}</b></div><div><span>Schedule</span><b>${esc(pretty(S.date))}<br>${t12(S.time)}</b></div></div>
@@ -228,9 +235,10 @@ function view(){
   <div class="bignote" role="note"><div class="bt">Please note</div><p>Your appointment is <b>not final</b> until <b>Image Davao Motors</b> confirms it with you by <b>text or call</b>.</p></div>
   <div class="nav" style="margin-top:12px"><button class="btn ghost" id="back">Back</button><button class="btn" id="send">Confirm appointment</button></div><div class="err" id="e_send" style="margin-top:10px"></div>`}
  $("main").innerHTML=h+"</div>";bind()}
-function slotsHtml(){if(!S.date)return`<div class="sub">Pick a date to see available times</div>`;
- const now=new Date(),today=iso(now)===S.date,lim=now.getHours()+now.getMinutes()/60+1;
- const co=(CONFIG.cutoff||{})[S.brand];const b=t=>{const hr=+t.split(":")[0]+ +t.split(":")[1]/60;return`<button type="button" class="slot ${S.time===t?"on":""}" data-t="${t}" ${(today&&hr<lim)||(co&&t>co)?"disabled":""}>${t12(t)}</button>`};
+function daysHtml(sel,attr){const t=new Date(),out=[];for(let i=0;i<CONFIG.daysAhead;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);out.push(`<button type="button" class="day ${sel===iso(d)?"on":""}" data-${attr}="${iso(d)}" ${CONFIG.hours.closedDays.includes(d.getDay())?"disabled":""}><small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${MN[d.getMonth()]}</small></button>`)}return`<div class="days">${out.join("")}</div>`}
+function slotsHtml(date=S.date,time=S.time,brand=S.brand,attr="t"){if(!date)return`<div class="sub">Pick a date to see available times</div>`;
+ const now=new Date(),today=iso(now)===date,lim=now.getHours()+now.getMinutes()/60+1;
+ const co=(CONFIG.cutoff||{})[brand];const b=t=>{const hr=+t.split(":")[0]+ +t.split(":")[1]/60;return`<button type="button" class="slot ${time===t?"on":""}" data-${attr}="${t}" ${(today&&hr<lim)||(co&&t>co)?"disabled":""}>${t12(t)}</button>`};
  const all=CONFIG.slots.filter(t=>t<=CONFIG.lastStart),am=all.filter(t=>+t.split(":")[0]<12),pm=all.filter(t=>+t.split(":")[0]>=12);
  return`<div class="cnote" style="margin:0 0 8px">Appointment cut-off time is <b>${t12(CONFIG.lastStart)}</b>.</div><div class="sub">Morning</div><div class="slots">${am.map(b).join("")}</div><div class="sub">Afternoon</div><div class="slots">${pm.map(b).join("")}</div>`}
 function bind(){
@@ -242,6 +250,7 @@ function bind(){
  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{S.time=b.dataset.t;view()});
  if($("back"))$("back").onclick=()=>{if(S.step===3)S.notes=$("notes").value;S.step--;view();top_()};
  if($("next"))$("next").onclick=S.step===1?go1:go2;
+ if($("mgLink"))$("mgLink").onclick=()=>{capture();openManage()};
  if($("send"))$("send").onclick=submit;if($("pvl"))$("pvl").onclick=e=>{e.preventDefault();showPrivacy()}}
 const top_=()=>window.scrollTo({top:document.querySelector(".grid").offsetTop-10,behavior:"smooth"});
 function fe(id,msg){$("e_"+id).textContent=msg||"";const i=$(id);if(i)i.classList.toggle("bad",!!msg);return!msg}
@@ -268,17 +277,74 @@ async function submit(){S.notes=$("notes").value.trim();$("e_send").textContent=
  catch(e){console.error("Send failed:",e);btn.disabled=false;btn.textContent="Confirm appointment";$("e_send").textContent="We couldn’t send your request. Please check your connection and try again"+(CONFIG.phone?", or call us at "+CONFIG.phone:"")+"."; $("e_send").innerHTML+=`<br><span style="opacity:.7;font-size:11.5px">Technical detail: ${esc(typeof e==="string"?e:(e&&e.message)||"network or browser blocked the request")}</span>`}}
 function done(ref){S.ok=true;$("main").innerHTML=`<div class="card ticket"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><h2 style="margin:0">Request received</h2><div class="ref">${ref}</div>
  <div class="sum" style="text-align:left"><div><span>Ownership</span><b>${esc(OWNERS[S.owner].label)}</b></div>${S.owner==="Company"?`<div><span>Company</span><b>${esc(S.company)}</b></div><div><span>Company contact</span><b>${esc(S.companyContact)}</b></div>`:""}<div><span>${esc(nameLabel().short)}</span><b>${esc(S.name)}</b></div>${S.owner==="Private"&&S.bringer?`<div><span>Brought in by</span><b>${esc(S.bringer)}</b></div>`:""}<div><span>Vehicle</span><b>${esc(vehLabel())} · ${esc(S.plate)}</b></div><div><span>Schedule</span><b>${esc(pretty(S.date))}<br>${t12(S.time)}</b></div></div>
- <div class="cnote" style="text-align:left"><div class="ct">Appointment confirmation</div>Your appointment is <b>not final</b> until <b>Image Davao Motors</b> confirms it by <b>text or call</b> at <b>${esc(S.mobile)}</b>.</div><p style="color:var(--mu)">Please keep your reference number.</p>
+ <div class="cnote" style="text-align:left"><div class="ct">Appointment confirmation</div>Your appointment is <b>not final</b> until <b>Image Davao Motors</b> confirms it by <b>text or call</b> at <b>${esc(S.mobile)}</b>.</div><p style="color:var(--mu)">Please keep your reference number. You need it, with your contact number, to <button type="button" class="lnk" id="mgDoneLink">cancel or reschedule</button> online until ${t12(CONFIG.changeDeadline)} the day before your appointment.</p>
  <div class="nav"><button class="btn ghost" id="ics">${IC.cal}&nbsp; Add to calendar</button><button class="btn" id="again">Book another</button></div></div>`;
  $("ics").onclick=()=>{const[y,m,d]=S.date.split("-"),[h,mi]=S.time.split(":"),e=String(+h+1).padStart(2,"0");
   const f=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//IDM//PMS//EN\r\nBEGIN:VEVENT\r\nUID:${ref}@idm\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,"")}\r\nDTSTART:${y}${m}${d}T${h}${mi}00\r\nDTEND:${y}${m}${d}T${e}${mi}00\r\nSUMMARY:${SERVICES[S.service].short} appointment - Image Davao Motors (${S.plate})\r\nDESCRIPTION:Reference ${ref}. Pending confirmation by our service team.\r\nEND:VEVENT\r\nEND:VCALENDAR`;
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([f],{type:"text/calendar"}));a.download="appointment.ics";a.click()};
- $("again").onclick=()=>{Object.assign(S,{step:1,name:"",plate:"",mobile:"",date:"",time:"",notes:"",ok:false,service:"PMS",problem:"",otherReq:"",owner:"",company:"",companyContact:"",bringer:"",make:"",makeOther:"",model:"",type:""});view();top_()};top_()}
+ $("mgDoneLink").onclick=()=>{const m=S.mobile;resetS();openManage(ref,m)};
+ $("again").onclick=()=>{resetS();view();top_()};top_()}
+function resetS(){Object.assign(S,{step:1,name:"",plate:"",mobile:"",date:"",time:"",notes:"",ok:false,mode:"book",service:"PMS",problem:"",otherReq:"",owner:"",company:"",companyContact:"",bringer:"",make:"",makeOther:"",model:"",type:""})}
+
+// ===== Cancel or reschedule (customer self-service) =====
+const M={step:"find",ref:"",mobile:"",bk:null,date:"",time:"",reason:"",result:null};
+function openManage(ref,mobile){S.mode="manage";Object.assign(M,{step:"find",ref:ref||"",mobile:mobile||"",bk:null,date:"",time:"",reason:"",result:null});view();top_()}
+function closeManage(){S.mode="book";if(S.ok)resetS();view();top_()}
+const callUs=()=>CONFIG.phone?" You can also call or text us at "+CONFIG.phone+".":" Please contact our service team.";
+async function api(body){if(!CONFIG.sheetEndpoint)throw new Error("Booking address is not set.");
+ const r=await fetch(CONFIG.sheetEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+ let j;try{j=await r.json()}catch(_){throw new Error("network")}
+ if(!j.ok){const e=new Error(j.error==="Missing fields"?"Online changes are not available yet.":(j.error||"Request failed."));e.code=j.code||(j.error==="Missing fields"?"closed":"");throw e}return j}
+function friendly(e){const m=(e&&e.message)||String(e);if(/network|fetch|load failed/i.test(m))return"We couldn't connect. Please check your internet connection and try again."+callUs();return m+(e&&(e.code==="closed"||e.code==="server")?callUs():"")}
+async function mgCall(id,body,busy){const b=$(id),t=b.textContent;b.disabled=true;b.textContent=busy;$("e_mg").textContent="";
+ try{return await api(body)}catch(e){console.error("Manage request failed:",e);if($("e_mg"))$("e_mg").textContent=friendly(e);return null}
+ finally{if(document.body.contains(b)){b.disabled=false;b.textContent=t}}}
+const bkSum=b=>`<div class="sum" style="margin-top:10px"><div><span>Reference</span><b>${esc(b.reference)}</b></div><div><span>Status</span><b>${esc(b.status)}</b></div><div><span>Service</span><b>${esc(b.service)}</b></div><div><span>Name</span><b>${esc(b.name)}</b></div><div><span>Vehicle</span><b>${esc(b.vehicle)} · ${esc(b.plate)}</b></div><div><span>Schedule</span><b>${/^\d{4}-\d{2}-\d{2}$/.test(b.date)?esc(pretty(b.date)):esc(b.date)}<br>${/^\d{2}:\d{2}$/.test(b.time)?t12(b.time):esc(b.time)}</b></div></div>`;
+function manageView(){const b=M.bk;
+ let h=`<div class="card"><div class="mhead"><b>Cancel or reschedule</b><button type="button" class="lnk" id="mgBack">Back to booking</button></div>`;
+ if(M.step==="find")h+=`<p class="mtxt">Enter the reference number from your confirmation (for example IDM-ABC123XYZ) and the contact number you used when booking.</p>
+  <label for="mref">Reference number</label><input type="text" id="mref" maxlength="24" autocapitalize="characters" autocomplete="off" value="${esc(M.ref)}" placeholder="IDM-XXXXXXXXX"><div class="err" id="e_mref"></div>
+  <label for="mmob">Contact number used for the booking</label><input type="tel" id="mmob" inputmode="tel" maxlength="16" value="${esc(M.mobile)}" placeholder="09xx xxx xxxx"><div class="err" id="e_mmob"></div>
+  <div class="nav"><button class="btn" id="mgFind">Find my booking</button></div><div class="err" id="e_mg" style="margin-top:10px"></div>`;
+ else if(M.step==="view"){h+=bkSum(b);
+  if(!b.canChange)h+=`<div class="cnote" style="margin-top:14px"><div class="ct">Online changes not available</div>${esc(b.reason||"This appointment can no longer be changed online.")}${b.status==="Cancelled"?"":esc(callUs())}</div><div class="nav"><button class="btn" id="mgBack2">Back to booking page</button></div>`;
+  else h+=`<div class="cnote" style="margin-top:14px">You can change this appointment online until <b>${esc(b.changeBy)}</b>.</div><div class="nav"><button class="btn ghost" id="mgCancel">Cancel appointment</button><button class="btn" id="mgRes">Reschedule</button></div><div class="err" id="e_mg"></div>`}
+ else if(M.step==="resched")h+=bkSum(b)+`<label style="margin-top:18px">Choose a new date</label>${daysHtml(M.date,"md")}<div>${slotsHtml(M.date,M.time,b.brand==="JMC"?"JMC":"Other","mt")}</div><div class="err" id="e_mdt"></div>
+  <label for="mwhy">Reason (optional)</label><input type="text" id="mwhy" maxlength="200" value="${esc(M.reason)}" placeholder="e.g. not available on the original date">
+  <div class="cnote">Your new schedule is <b>not final</b> until <b>Image Davao Motors</b> confirms it with you by <b>text or call</b>.</div>
+  <div class="nav"><button class="btn ghost" id="mgStay">Back</button><button class="btn" id="mgResGo">Request new schedule</button></div><div class="err" id="e_mg" style="margin-top:10px"></div>`;
+ else if(M.step==="cancel")h+=bkSum(b)+`<label for="mwhy">Reason for cancelling (optional)</label><input type="text" id="mwhy" maxlength="200" value="${esc(M.reason)}" placeholder="e.g. vehicle no longer available">
+  <div class="cnote">Cancelling frees your slot for other customers. You can book a new appointment any time.</div>
+  <div class="nav"><button class="btn ghost" id="mgStay">Keep appointment</button><button class="btn" id="mgCanGo">Yes, cancel it</button></div><div class="err" id="e_mg" style="margin-top:10px"></div>`;
+ else if(M.step==="done")h+=`<div class="ticket"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><h2 style="margin:0">${esc(M.result.title)}</h2></div>${bkSum(b)}<div class="cnote" style="margin-top:14px">${M.result.html}</div><div class="nav"><button class="btn" id="mgBack2">Back to booking page</button></div>`;
+ $("main").innerHTML=h+"</div>";
+ const on=(id,f)=>{if($(id))$(id).onclick=f};
+ on("mgBack",closeManage);on("mgBack2",closeManage);on("mgFind",mgFind);on("mgResGo",mgRes);on("mgCanGo",mgCan);
+ on("mgRes",()=>{Object.assign(M,{step:"resched",date:"",time:"",reason:""});view()});
+ on("mgCancel",()=>{Object.assign(M,{step:"cancel",reason:""});view()});
+ on("mgStay",()=>{M.step="view";view()});
+ const why=()=>{if($("mwhy"))M.reason=$("mwhy").value};
+ document.querySelectorAll("[data-md]").forEach(x=>x.onclick=()=>{why();M.date=x.dataset.md;M.time="";view()});
+ document.querySelectorAll("[data-mt]").forEach(x=>x.onclick=()=>{why();M.time=x.dataset.mt;view()});
+ if($("mref"))$("mref").onkeydown=$("mmob").onkeydown=e=>{if(e.key==="Enter")mgFind()}}
+async function mgFind(){M.ref=$("mref").value.trim().toUpperCase().replace(/\s+/g,"");M.mobile=$("mmob").value.trim();
+ const a=fe("mref",/^IDM-[A-Z0-9]{4,}$/.test(M.ref)?"":"Enter your reference number, e.g. IDM-ABC123XYZ.");
+ const c=fe("mmob",/^(09\d{9}|639\d{9}|9\d{9})$/.test(M.mobile.replace(/\D/g,""))?"":"Enter the contact number you used, e.g. 0912 345 6789.");
+ if(!a||!c)return;
+ const j=await mgCall("mgFind",{action:"lookup",reference:M.ref,mobile:M.mobile},"Searching…");if(!j)return;M.bk=j.booking;M.step="view";view()}
+async function mgRes(){M.reason=$("mwhy").value.trim();$("e_mdt").textContent="";
+ if(!M.date||!M.time){$("e_mdt").textContent="Please choose a new date and time.";return}
+ if(M.date===M.bk.date&&M.time===M.bk.time){$("e_mdt").textContent="That is your current schedule. Please choose a different date or time.";return}
+ const j=await mgCall("mgResGo",{action:"reschedule",reference:M.ref,mobile:M.mobile,date:M.date,time:M.time,reason:M.reason},"Sending…");if(!j)return;
+ M.bk=j.booking;M.result={title:"Reschedule requested",html:`Your requested new schedule is <b>${esc(pretty(M.bk.date))}, ${t12(M.bk.time)}</b>. It is <b>not final</b> until <b>Image Davao Motors</b> confirms it with you by <b>text or call</b>.`};M.step="done";view();top_()}
+async function mgCan(){M.reason=$("mwhy").value.trim();
+ const j=await mgCall("mgCanGo",{action:"cancel",reference:M.ref,mobile:M.mobile,reason:M.reason},"Cancelling…");if(!j)return;
+ M.bk=j.booking;M.result={title:"Appointment cancelled",html:"Your appointment has been cancelled and our service team has been informed. You are welcome to book a new appointment any time."};M.step="done";view();top_()}
 function showPrivacy(){const d=CONFIG.dpo,ph=t=>`<span style="color:#b45309">[${t}]</span>`,co=esc(CONFIG.company);
  const dpo=[d.name?esc(d.name):ph("DPO name to be added"),d.email?`<a href="mailto:${esc(d.email)}" style="color:var(--red2)">${esc(d.email)}</a>`:ph("DPO email to be added"),d.phone?esc(d.phone):ph("DPO phone to be added"),d.address?esc(d.address):""].filter(Boolean).join("<br>");
  const el=document.createElement("div");el.className="pvo";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
  el.innerHTML=`<div class="pvc"><button class="pvx" aria-label="Close">×</button><h2 style="margin:0 0 4px">Privacy Notice</h2><p class="mu2">${co} respects your privacy and handles your personal data in line with the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
- <h4>What we collect</h4><p>The name of the registered owner (for a privately owned vehicle) or the driver (for a company vehicle), vehicle ownership type, company name and contact number (for company vehicles), the name of the person bringing the vehicle (if different), vehicle plate number, mobile number, service needed, problem description (for repairs), other request (for PMS), vehicle brand, model and type, preferred appointment date and time, and any notes you choose to add. Please do not enter ID numbers, payment details, or health information in the form.</p>
+ <h4>What we collect</h4><p>The name of the registered owner (for a privately owned vehicle) or the driver (for a company vehicle), vehicle ownership type, company name and contact number (for company vehicles), the name of the person bringing the vehicle (if different), vehicle plate number, mobile number, service needed, problem description (for repairs), other request (for PMS), vehicle brand, model and type, preferred appointment date and time, and any notes you choose to add. If you later cancel or reschedule online, we also record the change, when it was made, and any reason you give. Please do not enter ID numbers, payment details, or health information in the form.</p>
  <h4>Why we collect it</h4><p>To schedule and confirm your service appointment (preventive maintenance or repair) and to contact you about it. We do not use your details for other purposes without asking you first.</p>
  <h4>Who receives it</h4><p>Only our authorized service staff and our Data Protection Officer. Your booking is saved in a Google Sheet and also sent to our service email, so copies are kept in Google Sheets and Gmail. Google provides these services and handles the data on our behalf. It may store it on servers outside the Philippines. We do not sell your personal data.</p>
  <h4>How we protect it</h4><p>We limit access to authorized staff only and apply reasonable security measures to protect your details from loss, misuse, and unauthorized access.</p>
@@ -288,6 +354,7 @@ function showPrivacy(){const d=CONFIG.dpo,ph=t=>`<span style="color:#b45309">[${
  const close=()=>{el.remove();document.removeEventListener("keydown",esc_)},esc_=e=>{if(e.key==="Escape")close()};
  el.onclick=e=>{if(e.target===el)close()};el.querySelector(".pvx").onclick=close;el.querySelector("#pvok").onclick=close;document.addEventListener("keydown",esc_);document.body.appendChild(el);el.querySelector("#pvok").focus()}
 $("pvf").onclick=e=>{e.preventDefault();showPrivacy()};
+$("mgOpen").onclick=()=>{if(S.mode!=="manage"&&!S.ok)capture();openManage()};
 side();view();
 (function(){const sa=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(sa)return;let dp=null;
  const show=t=>{$("inst").classList.remove("hide");$("instT").innerHTML=t};
